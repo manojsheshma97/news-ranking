@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>News Ranking</title>
+<link rel="icon" href="data:,">
+<style>
+/* Apple style: system font and greys, one teal accent, grouped lists, 44px targets */
+:root{color-scheme:light dark;--bg:#f5f5f7;--card:#fff;--ink:#1d1d1f;--mute:#6e6e73;--line:#d2d2d7;--fill:#ececef;--seg:#fff;--brand:#0b7570;--link:#0b7570;--tint:#dff1ef;--bad:#c9211e}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--mute:#a1a1a6;--line:#38383a;--fill:#2c2c2e;--seg:#636366;--link:#63d2ca;--tint:#12383a;--bad:#ff6961}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.4 system-ui,-apple-system,sans-serif;letter-spacing:-.022em;-webkit-font-smoothing:antialiased}
+main{max-width:720px;margin:0 auto;padding:calc(36px + env(safe-area-inset-top)) 20px calc(60px + env(safe-area-inset-bottom))}
+h1{font-size:clamp(30px,7vw,40px);line-height:1.1;margin:0 0 6px;font-weight:700;letter-spacing:-.03em}h2{font-size:22px;line-height:1.2;margin:44px 0 10px;font-weight:600}p{margin:4px 0}
+.mute{color:var(--mute);font-size:15px}.foot{color:var(--mute);font-size:13px;letter-spacing:-.006em;margin:8px 16px 0}
+.group{background:var(--card);border-radius:18px;overflow:hidden;margin-top:20px}h2+.group{margin-top:0}
+.cell{position:relative;display:flex;align-items:center;gap:12px;min-height:52px;padding:4px 16px}
+.cell+.cell::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:1px solid var(--line)}
+input,select,button{font:inherit;letter-spacing:inherit;color:var(--ink);background:none;border:0;min-width:0}
+.cell>input,.cell>select{flex:1;min-height:44px;padding:0;text-align:right;border-radius:8px}
+.cell>select{appearance:none;-webkit-appearance:none;text-align-last:right;color:var(--link)}select option{color:CanvasText;background:Canvas}
+.cell>input::placeholder{color:var(--mute);opacity:1}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--fill);border:0;border-radius:12px;padding:2px;margin:20px 0 0;min-width:0}
+.seg label{position:relative;display:grid;place-items:center;min-height:44px;border-radius:10px;font-size:15px;font-weight:500;cursor:pointer;text-align:center}
+.seg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}.seg label:has(:checked){background:var(--seg)}.seg label:has(:focus-visible){outline:3px solid var(--link)}
+.seg+.foot{margin-top:6px}
+.main{width:100%;min-height:50px;margin-top:20px;padding:10px 22px;font-weight:600;background:var(--brand);color:#fff;border-radius:999px;cursor:pointer;transition:opacity .12s}.main:active{opacity:.6}.main:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.hero{background:var(--card);border-radius:22px;padding:22px 20px;margin-top:20px}.big{font-size:clamp(32px,9vw,44px);font-weight:700;line-height:1.1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+ol{list-style:none;margin:0;padding:0}
+.item{position:relative;display:grid;grid-template-columns:28px 1fr auto;gap:4px 10px;padding:14px 16px;align-items:start}
+.item+.item::before{content:"";position:absolute;top:0;left:54px;right:0;border-top:1px solid var(--line)}
+.place{font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums}.title{font-weight:500;line-height:1.3;overflow-wrap:anywhere}.meta{grid-column:2;color:var(--mute);font-size:14px}
+.tag{font-size:13px;font-weight:500;border-radius:99px;padding:3px 10px;background:var(--fill);color:var(--mute);white-space:nowrap}.tag.hit{background:var(--tint);color:var(--link)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:12px 16px;text-align:right;font-weight:400}th:first-child{text-align:left}thead th{color:var(--mute);font-size:13px;vertical-align:bottom}tbody tr{border-top:1px solid var(--line)}td.b{font-weight:600;color:var(--link)}
+.err{color:var(--bad);margin:14px 16px 0}a{color:var(--link);text-underline-offset:3px}
+@media(max-width:480px){.item{grid-template-columns:24px 1fr}.tag{grid-column:2;justify-self:start}th,td{padding:12px 10px}th:first-child{padding-left:16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><main>
+<h1>Which news will spread?</h1>
+<p class="mute">Picks the articles that will be shared most on Facebook, soon after they are published, and checks each pick against what really happened in 2016.</p>
+
+<form id="pick">
+<fieldset class="seg" id="topics" aria-label="Topic"></fieldset>
+<div class="group"><label class="cell"><span>Day</span><select name="day"></select></label></div>
+<fieldset class="seg" id="hours" aria-label="Time since publishing"></fieldset>
+<p class="foot" id="hoursNote"></p>
+</form>
+<p class="err" id="error" role="alert" hidden></p>
+<section id="result" aria-live="polite"></section>
+
+<h2>How often it is right</h2>
+<div class="group scroll" tabindex="0" role="region" aria-label="Accuracy table"><table><thead><tr><th scope="col">Time since publishing</th><th scope="col">This model</th><th scope="col">Publisher only</th><th scope="col">Early shares only</th></tr></thead><tbody id="accuracy"></tbody></table></div>
+<p class="foot" id="accuracyNote"></p>
+
+<h2>Try a headline</h2>
+<form id="try"><div class="group">
+<label class="cell"><span>Headline</span><input name="title" required minlength="5" maxlength="300" autocomplete="off" placeholder="Type a headline"></label>
+<label class="cell"><span>Publisher</span><input name="source" list="sources" maxlength="100" autocomplete="off" placeholder="Optional"></label>
+<label class="cell"><span>Topic</span><select name="topic"></select></label></div><datalist id="sources"></datalist>
+<button class="main">Score headline</button></form>
+<p class="err" id="tryError" role="alert" hidden></p>
+<section id="tryResult" aria-live="polite"></section>
+<p class="foot" style="margin-top:36px">Data: Moniz and Torgo, <a href="https://doi.org/10.24432/C5H029">News Popularity in Multiple Social Media Platforms</a>, UCI, CC BY 4.0. It covers four topics from November 2015 to July 2016, so scores do not apply to today's news.</p>
+</main><script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=n=>Number(n).toLocaleString('en-US'),pct=n=>Math.round(n*100)+'%',name=t=>t[0].toUpperCase()+t.slice(1);
+const day=s=>new Date(s+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'long',year:'numeric'});
+const wait=h=>h===0?'At once':h+(h===1?' hour':' hours'),shares=n=>num(n)+(n===1?' share':' shares');
+const pick=$('#pick'),tryIt=$('#try');let options,turn=0;
+async function get(url,body){const r=await fetch(url,body&&{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(typeof d.detail==='string'?d.detail:'Something went wrong. Check what you typed and try again.');return d}
+function fail(box,e){box.textContent=e instanceof TypeError?'The app is not answering. Check that it is still running.':e.message;box.hidden=false}
+function days(){const old=pick.day.value,list=options.days[pick.topic.value];pick.day.innerHTML=list.map(d=>`<option value="${d}">${day(d)}</option>`).join('');pick.day.value=list.includes(old)?old:list[Math.floor(list.length/2)]}
+async function show(){
+  const mine=++turn,h=+pick.hours.value;$('#error').hidden=true;
+  $('#hoursNote').textContent=h?`Ranked ${wait(h)} after each article was published, using only what was known by then.`:'Ranked as soon as each article was published, from its headline, publisher and time.';
+  try{const d=await get(`/api/ranking?topic=${pick.topic.value}&day=${pick.day.value}&hours=${h}`);if(mine!==turn)return;
+    $('#result').innerHTML=`<div class="hero"><div class="big">${d.found} of 10</div><p class="mute">picks were in the real top ten, out of ${num(d.total)} articles that day</p></div>
+    <div class="group"><ol>${d.articles.map((a,i)=>`<li class="item"><span class="place">${i+1}</span><span class="title">${esc(a.title)}</span><span class="tag${a.hit?' hit':''}">${a.hit?'Real top ten':'Really number '+num(a.real_place)}</span><span class="meta">${esc(a.source)} · ${a.early===null?'':`${num(a.early)} after ${wait(h)}, `}${shares(a.shares)} in the end</span></li>`).join('')}</ol></div>`;
+  }catch(e){if(mine===turn){$('#result').innerHTML='';fail($('#error'),e)}}}
+pick.onchange=e=>{if(e.target.name==='topic')days();show()};pick.onsubmit=e=>e.preventDefault();
+tryIt.onsubmit=async e=>{e.preventDefault();const b=tryIt.querySelector('button');b.disabled=true;$('#tryError').hidden=true;
+  try{const v=tryIt.source.value.trim(),d=await get('/api/headline',{title:tryIt.title.value,source:v,topic:tryIt.topic.value,when:'2016-06-01T12:00:00'});
+    $('#tryResult').innerHTML=`<div class="hero"><div class="big">Beats ${d.beats}%</div><p class="mute">of ${esc(name(tryIt.topic.value))} headlines from 2016. A typical article like this got about ${shares(d.shares)}.</p>${v&&!d.known_source?'<p class="mute">This publisher is not in the data, so an average one was used.</p>':''}</div>`}
+  catch(x){$('#tryResult').innerHTML='';fail($('#tryError'),x)}finally{b.disabled=false}};
+(async()=>{try{const[o,a]=await Promise.all([get('/api/options'),get('/api/accuracy')]);options=o;
+  $('#topics').innerHTML=o.topics.map((t,i)=>`<label><input type="radio" name="topic" value="${t}"${i?'':' checked'}>${name(t)}</label>`).join('');
+  $('#hours').innerHTML=o.hours.map(h=>`<label><input type="radio" name="hours" value="${h}"${h===2?' checked':''}>${h?h+' h':'At once'}</label>`).join('');
+  tryIt.topic.innerHTML=o.topics.map(t=>`<option value="${t}">${name(t)}</option>`).join('');$('#sources').innerHTML=o.sources.map(s=>`<option value="${esc(s)}">`).join('');
+  $('#accuracy').innerHTML=a.results.map(r=>`<tr><th scope="row">${wait(r.hours)}</th><td class="b">${pct(r.model.top10)}</td><td>${pct(r.publisher.top10)}</td><td>${r.early?pct(r.early.top10):'None yet'}</td></tr>`).join('');
+  $('#accuracyNote').textContent=`Share of the real top ten found, averaged over ${a.results[0].model.lists} daily lists from ${day(a.test_from)} to ${day(a.test_to)}. The model learned only from ${num(a.trained_on)} earlier articles.`;
+  days();show()}catch(e){fail($('#error'),e)}})();
+</script></body></html>

@@ -1,0 +1,107 @@
+{
+ "trained_on": 64021,
+ "tested_on": 16949,
+ "test_from": "2016-05-03",
+ "test_to": "2016-07-07",
+ "results": [
+  {
+   "hours": 0,
+   "model": {
+    "order": 0.765,
+    "top10": 0.48,
+    "reach": 0.604,
+    "lists": 159
+   },
+   "publisher": {
+    "order": 0.709,
+    "top10": 0.448,
+    "reach": 0.559,
+    "lists": 159
+   }
+  },
+  {
+   "hours": 1,
+   "model": {
+    "order": 0.794,
+    "top10": 0.523,
+    "reach": 0.656,
+    "lists": 159
+   },
+   "publisher": {
+    "order": 0.709,
+    "top10": 0.448,
+    "reach": 0.559,
+    "lists": 159
+   },
+   "early": {
+    "order": 0.267,
+    "top10": 0.284,
+    "reach": 0.357,
+    "lists": 159
+   }
+  },
+  {
+   "hours": 2,
+   "model": {
+    "order": 0.805,
+    "top10": 0.54,
+    "reach": 0.686,
+    "lists": 159
+   },
+   "publisher": {
+    "order": 0.709,
+    "top10": 0.448,
+    "reach": 0.559,
+    "lists": 159
+   },
+   "early": {
+    "order": 0.318,
+    "top10": 0.322,
+    "reach": 0.404,
+    "lists": 159
+   }
+  },
+  {
+   "hours": 4,
+   "model": {
+    "order": 0.826,
+    "top10": 0.582,
+    "reach": 0.72,
+    "lists": 159
+   },
+   "publisher": {
+    "order": 0.709,
+    "top10": 0.448,
+    "reach": 0.559,
+    "lists": 159
+   },
+   "early": {
+    "order": 0.405,
+    "top10": 0.418,
+    "reach": 0.527,
+    "lists": 159
+   }
+  },
+  {
+   "hours": 8,
+   "model": {
+    "order": 0.871,
+    "top10": 0.673,
+    "reach": 0.819,
+    "lists": 159
+   },
+   "publisher": {
+    "order": 0.709,
+    "top10": 0.448,
+    "reach": 0.559,
+    "lists": 159
+   },
+   "early": {
+    "order": 0.584,
+    "top10": 0.569,
+    "reach": 0.694,
+    "lists": 159
+   }
+  }
+ ]
+}
