@@ -2,7 +2,7 @@
 
 Predicts which news articles will be shared most, soon after they are published, and checks every pick against what really happened.
 
-It started as a final-year college project (2020, a team of three) that ranked news by its expected popularity. This is a new version, written from scratch, with a fair test and a page to explore the results.
+It is tested on dates later than anything it learned from, and always shown next to simple rankings.
 
 ## Start
 ```bash
@@ -36,13 +36,10 @@ On three earlier months, gradient boosting (55.7%) was level with extra trees (5
 
 Before anyone has shared an article, the publisher tells you most of what can be known, and the model adds only a little. Its real value is joining the publisher, the words and the first few hours of shares.
 
-## What changed from the college version
-| Then | Now |
-|---|---|
-| 842 rows about 530 popular articles | 81,634 articles, popular or not |
-| Random split, so 54% of test rows were about an article already seen in training | Trained on earlier dates, tested on later ones, two days apart |
-| Reported how close the share count was (R² about 0.46) | Reports whether the ranking is right, next to two simple rankings |
-| Notebooks on Google Colab | One command to train, one to start |
+## A fair test
+- 81,634 articles, popular or not
+- Trained on earlier dates and tested on later ones, two days apart
+- Judged on whether the ranking is right, next to two simple rankings
 
 ## How it works
 ![Architecture](static/architecture.svg)

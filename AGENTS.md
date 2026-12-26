@@ -23,6 +23,5 @@ Ranks 2016 news articles by expected Facebook shares. FastAPI, scikit-learn and 
 - Always report the two simple rankings beside the model.
 - After retraining, run `ml.compare` and update the numbers in README.md. Choose models with `ml.compare`, never by the final test. The page reads `models/accuracy.json`.
 - Keep the data credit (CC BY 4.0) in the README and on the page.
-- The college originals held live API keys and classmates' names. Never copy files from them here.
 - Support Python 3.9: `Optional[X]`, not `X | None`.
 - Design: Apple style (system font, Apple greys, one teal accent, 44px targets, light and dark). Colours are variables at the top of `static/style.css`; the chart's three were checked for colour blindness.
