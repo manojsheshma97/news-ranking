@@ -4,7 +4,7 @@ Ranks 2016 news articles by expected Facebook shares. FastAPI, scikit-learn and 
 
 ## Commands
 ```bash
-./start.sh --no-open                 # http://127.0.0.1:8785
+./start.sh --no-open                 # http://127.0.0.1:8785; ./stop.sh also stops training
 .venv/bin/python -m pytest -q        # tests, no network; needs trained models
 .venv/bin/python -m ml.train         # about 10 seconds, writes models/
 ```

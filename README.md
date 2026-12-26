@@ -7,6 +7,7 @@ It started as a final-year college project (2020, a team of three) that ranked n
 ## Start
 ```bash
 ./start.sh
+./stop.sh     # stops the app and any training, and frees the memory
 ```
 Opens http://127.0.0.1:8785. Needs Python 3.9 or newer. The first start installs the libraries and trains the models, which takes a minute or two.
 
