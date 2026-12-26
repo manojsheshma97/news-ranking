@@ -17,6 +17,7 @@ Opens http://127.0.0.1:8785. Needs Python 3.9 or newer. The first start installs
 ```
 
 ## What it does
+- **Developer page:** results, every model compared, architecture and research, at http://127.0.0.1:8785/developer.
 - **Daily ranking:** choose a topic, a day and how long after publishing to rank (at once, 1, 2, 4 or 8 hours). The page shows the model's ten picks and which were in the real top ten.
 - **Try a headline:** scores a headline from its words, publisher and topic.
 
@@ -31,6 +32,8 @@ The model learned from 64,021 articles published before May 2016 and was tested 
 | 4 hours | 58% | 45% | 42% |
 | 8 hours | 67% | 45% | 57% |
 
+On three earlier months, gradient boosting (55.7%) was level with extra trees (55.5%) and a little ahead of a neural network (54.8%). With no model, the publisher average found 44.9%.
+
 Before anyone has shared an article, the publisher tells you most of what can be known, and the model adds only a little. Its real value is joining the publisher, the words and the first few hours of shares.
 
 ## What changed from the college version
@@ -42,9 +45,12 @@ Before anyone has shared an article, the publisher tells you most of what can be
 | Notebooks on Google Colab | One command to train, one to start |
 
 ## How it works
+![Architecture](static/architecture.svg)
+
 1. `ml/features.py` turns each article into numbers: topic, time, headline length, how its publisher and its words usually do, and shares so far.
 2. `ml/train.py` trains one gradient boosting model per waiting time. Publisher and word scores for training rows come from other rows, so no article is scored using its own result.
-3. `app/` serves the rankings, `static/index.html` is the page.
+3. `ml/compare.py` compares kinds of model and groups of inputs on February to April 2016, apart from the final test.
+4. `app/` serves the rankings, `static/` holds the two pages.
 
 ## Limits
 - Four topics (economy, Microsoft, Obama, Palestine) from November 2015 to July 2016. Scores do not apply to today's news.

@@ -14,6 +14,7 @@ _articles = pd.read_csv(MODELS / "test_articles.csv.gz", parse_dates=["PublishDa
 _articles["day"] = _articles["PublishDate"].dt.date
 _headline = joblib.load(MODELS / "headline.joblib")
 _accuracy = json.loads((MODELS / "accuracy.json").read_text())
+_experiments = json.loads((MODELS / "experiments.json").read_text())
 _groups = {key: rows for key, rows in _articles.groupby(["Topic", "day"]) if len(rows) >= 30}
 _sources = _articles["Source"].value_counts().head(300).index.sort_values().tolist()
 
@@ -29,6 +30,10 @@ def options() -> dict:
 
 def accuracy() -> dict:
     return _accuracy
+
+
+def developer() -> dict:
+    return {"test": _accuracy, "past": _experiments}
 
 
 def ranking(topic: str, day: date, hours: int) -> dict:

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>News Ranking: Developer</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="/static/style.css">
+</head><body><main class="wide">
+<nav aria-label="Pages"><a href="/">Ranking</a><a href="/developer" aria-current="page">Developer</a></nav>
+<h1>How it works</h1><p class="mute">Predicts which news articles will be shared most, learned from and tested on real articles from 2015 and 2016.</p>
+<p class="err" id="error" role="alert" hidden></p><div id="page"></div>
+</main><script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=n=>Number(n).toLocaleString('en-US'),pct=(n,d=0)=>(n*100).toFixed(d)+'%',points=n=>(n*100).toFixed(1);
+const day=s=>new Date(s+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}),wait=h=>h?h+(h===1?' hour':' hours'):'At once';
+const out=(url,text)=>`<a href="${url}" target="_blank" rel="noopener">${text}</a>`;
+const table=(head,rows,{note='',words=false,label='Table'}={})=>`<div class="group scroll${words?' words':''}" tabindex="0" role="region" aria-label="${label}"><table><thead><tr>${head.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr${r.best?' class="best"':''}>${r.cells.map((c,i)=>i?`<td>${c}</td>`:`<th scope="row">${c}</th>`).join('')}</tr>`).join('')}</tbody></table></div>${note&&`<p class="foot">${note}</p>`}`;
+const bars=rows=>`<div class="group">${rows.map(([n,v,c])=>`<div class="cell barcell"><span>${n}<b>${pct(v,1)}</b></span><div class="bar" aria-hidden="true"><i style="width:${v*100}%${c?`;background:${c}`:''}"></i></div></div>`).join('')}</div>`;
+const LINES=[['This model','model','var(--one)'],['Publisher average only','publisher','var(--two)'],['Early shares only','early','var(--three)']];
+
+function chart(box,results){
+ const draw=()=>{const W=Math.max(260,box.clientWidth),H=240,L=40,R=16,T=12,B=40,top=.8,X=h=>L+(W-L-R)*h/8,Y=v=>H-B-(H-T-B)*v/top;let s='';
+  for(let v=0;v<=top+.01;v+=.2)s+=`<line class="grid" x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${pct(v)}</text>`;
+  for(const r of results)s+=`<text x="${X(r.hours)}" y="${H-22}" text-anchor="middle">${r.hours}</text>`;
+  s+=`<text x="${(L+W-R)/2}" y="${H-4}" text-anchor="middle">Hours after publishing</text>`;
+  for(const [,key,color] of LINES){const p=results.filter(r=>r[key]).map(r=>[X(r.hours),Y(r[key].top10)]);
+   s+=`<polyline points="${p.map(q=>q.join()).join(' ')}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`+p.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="4" fill="${color}" stroke="var(--card)" stroke-width="2"/>`).join('')}
+  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Share of the real top ten found, by hours after publishing. The model is above both simple rankings at every point. The table below has the numbers."><line class="hair" y1="${T}" y2="${H-B}" stroke="var(--mute)"/>${s}</svg><div class="tip"></div>`;
+  const hair=box.querySelector('.hair'),tip=box.querySelector('.tip'),hide=()=>{tip.hidden=true;hair.style.display='none'};hide();
+  box.onpointerleave=hide;box.onpointermove=box.onpointerdown=e=>{const px=(e.clientX-box.getBoundingClientRect().left)*W/box.clientWidth,r=results.reduce((a,b)=>Math.abs(X(b.hours)-px)<Math.abs(X(a.hours)-px)?b:a),x=X(r.hours);
+   tip.innerHTML=`${wait(r.hours)}<br>`+LINES.filter(l=>r[l[1]]).map(l=>`${l[0]} ${pct(r[l[1]].top10)}`).join('<br>');tip.hidden=false;hair.style.display='';hair.setAttribute('x1',x);hair.setAttribute('x2',x);tip.style.left=Math.max(0,Math.min(box.clientWidth-tip.offsetWidth,x*box.clientWidth/W-tip.offsetWidth/2))+'px'}};
+ draw();let old=box.clientWidth;new ResizeObserver(()=>{if(box.clientWidth!==old){old=box.clientWidth;draw()}}).observe(box)}
+
+function show(D){
+ const {test,past}=D,rs=test.results,last=rs.at(-1),two=rs.find(r=>r.hours===2),lead=h=>past.lead.find(l=>l.hours===h);
+ const by=n=>past.results.find(r=>r.name===n),used=by(past.used),kinds=past.results.filter(r=>r.group==='model').sort((a,b)=>b.top10-a.top10),none=by('Publisher average only'),second=kinds.find(k=>k!==used);
+ const tile=(v,t)=>`<div class="tile"><b>${v}</b><span>${t}</span></div>`,months='February, March and April 2016';
+ const range=l=>`+${points(l.lead)} <span class="mute">(${points(l.low)} to ${points(l.high)})</span>`;
+ const steps=['Topic, time and headline length','Add the publisher','Add the words'].map(by).concat({...used,name:'Add early shares'});
+ $('#page').innerHTML=`
+ <div class="tiles">${tile(pct(last.model.top10),'of the real top ten found, 8 hours after publishing')}${tile('+'+points(lead(2).lead)+' points','better than the best simple ranking after 2 hours')}${tile(num(test.tested_on),'later articles used to test it')}${tile(num(test.trained_on),'earlier articles it learned from')}</div>
+ <section id="results"><h2>Results</h2><div class="group pad"><div class="legend">${LINES.map(l=>`<span><i style="background:${l[2]}"></i>${l[0]}</span>`).join('')}</div><div class="chart" id="chart"></div></div>
+ <p class="foot">Share of each day's real top ten found among the model's ten picks. Higher is better.</p>
+ ${table(['Time since publishing','This model','Publisher only','Early shares only','Lead over the best simple one'],rs.map(r=>({cells:[wait(r.hours),`<b>${pct(r.model.top10)}</b>`,pct(r.publisher.top10),r.early?pct(r.early.top10):'None yet',range(lead(r.hours))]})),{label:'Final test',note:`Final test: ${rs[0].model.lists} daily lists from ${day(test.test_from)} to ${day(test.test_to)}, dates the model never saw. The lead is in percentage points; the brackets hold 95% of the results when the test dates are drawn again at random.`})}</section>
+ <section id="compare"><h2>Every model compared</h2>${bars([...kinds.map(k=>[esc(k.name)+(k===used?' (used)':''),k.top10,k===used?'var(--one)':'']),['No model: publisher average',none.top10,'']])}
+ <p class="foot">Average over all five waiting times on ${past.lists} daily lists from ${months}, each month ranked by models that saw only earlier articles. ${esc(second.name)} is almost level with ${esc(used.name.toLowerCase())}, so the choice between them matters little.</p></section>
+ <section id="architecture"><h2>Architecture</h2><picture class="diagram"><source media="(max-width:700px)" srcset="/static/architecture-phone.svg"><img src="/static/architecture.svg" alt="Public data becomes features, which train and test the models. Rankings and a headline model are saved. The web pages call the API, which reads a saved ranking or scores a headline, and checks each pick against the real result."></picture></section>
+ <section id="research"><h2>Research tested here</h2>${table(['Paper','Its idea','What happened here'],[
+  [`${out('https://arxiv.org/abs/1202.0332','The Pulse of News in Social Media')}<br><span class="mute">Bandari and others, 2012</span>`,'An article\'s popularity can be predicted before it is published, from things like its source.',`Yes, mostly from the source. Without the publisher the model finds ${pct(by('Everything but the publisher').by_wait[0])} at once, with it ${pct(used.by_wait[0])}. Used.`],
+  [`${out('https://arxiv.org/abs/0811.0405','Predicting the popularity of online content')}<br><span class="mute">Szabo and Huberman, 2008</span>`,'Early counts, on a log scale, foretell the final count.',`Early counts alone find ${pct(by('Early shares only').by_wait[2])} after 2 hours, less than the publisher alone. Together with it they lift the model from ${pct(used.by_wait[0])} to ${pct(used.by_wait[2])}. Used.`],
+  [`${out('https://arxiv.org/abs/2207.08815','Why do tree-based models still outperform deep learning on tabular data?')}<br><span class="mute">Grinsztajn and others, 2022</span>`,'Tree models suit tables of data better than neural networks.',`True, but only just: ${pct(used.top10,1)} against ${pct(by('Neural network').top10,1)}. Trees are used.`]].map(cells=>({cells})),{words:true,label:'Research',note:`Scored on ${months}, not on the final test.`})}</section>
+ <h2>More detail</h2><div class="group">
+ <details id="steps"><summary>What made it better</summary><p>Each row keeps the inputs above it.</p>${table(['Input','Top ten found'],steps.map((s,i)=>({best:i===steps.length-1,cells:[esc(s.name),pct(s.top10,1)]})),{label:'Steps',note:`Average over all five waiting times, ${months}.`})}</details>
+ <details id="topics"><summary>Where it does well and badly</summary>${table(['Topic','At once','2 hours','8 hours','Publisher only','Lists'],past.topics.map(t=>({cells:[esc(t.topic[0].toUpperCase()+t.topic.slice(1)),pct(t.model[0]),pct(t.model[2]),pct(t.model[4]),pct(t.publisher),t.lists]})),{label:'By topic',note:'Final test. For Microsoft and Palestine the model is little help early on: the publisher alone does about as well.'})}</details>
+ <details id="training"><summary>How it is trained and tested</summary><ol class="steps"><li><b>Split by date.</b> It learns from articles before May 2016 and is tested on later ones. Two days are left out between them, because share counts are only final after two days.</li><li><b>No looking ahead.</b> A ranking made after 2 hours uses only counts from the first 2 hours. A test checks this.</li><li><b>No scoring yourself.</b> Publisher and word scores for a training article come from other articles only.</li><li><b>Compare with no model.</b> Every result is shown beside two simple rankings.</li><li><b>Choose on earlier months.</b> Models and inputs are compared on ${months}, apart from the final test.</li></ol></details>
+ <details id="running"><summary>Running it</summary><p><a class="act" href="/api/developer">Every number on this page as JSON</a><br><a class="act" href="/docs">Try the API</a></p><pre tabindex="0"><code>./start.sh
+./stop.sh
+
+.venv/bin/python -m ml.train
+.venv/bin/python -m ml.compare
+.venv/bin/python -m pytest -q</code></pre></details>
+ <details id="limits"><summary>What it cannot do</summary><p>It knows four topics from November 2015 to July 2016, so its scores do not apply to today's news. Shares were counted every 20 minutes, and many articles had none recorded in the first hours. It runs on one computer and is retrained by hand.</p></details></div>
+ <p class="foot" style="margin-top:24px">Data: Moniz and Torgo, ${out('https://doi.org/10.24432/C5H029','News Popularity in Multiple Social Media Platforms')}, UCI, CC BY 4.0.</p>`;
+ chart($('#chart'),rs)}
+(async()=>{try{const r=await fetch('/api/developer');if(!r.ok)throw 0;show(await r.json())}catch(e){$('#error').textContent='The results could not be loaded. Check that News Ranking is still running.';$('#error').hidden=false;return}
+ const e=location.hash&&$(location.hash);if(e){if(e.matches('details'))e.open=true;e.scrollIntoView()}})();
+</script></body></html>

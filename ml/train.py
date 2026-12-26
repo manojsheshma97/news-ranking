@@ -25,7 +25,7 @@ def load() -> pd.DataFrame:
     return pd.read_csv(ROOT / "data" / "articles.csv.gz", parse_dates=["PublishDate"])
 
 
-def score(test: pd.DataFrame, prediction: np.ndarray) -> dict:
+def daily(test: pd.DataFrame, prediction: np.ndarray) -> tuple:
     """Ranks each day of each topic and compares the first ten with the ten that were really shared most."""
     # Equal scores are put in a random order, so no method gains from the order of the file.
     table = test.assign(p=prediction, tie=np.random.RandomState(0).rand(len(test)))
@@ -37,6 +37,11 @@ def score(test: pd.DataFrame, prediction: np.ndarray) -> dict:
         best = day["Facebook"].nlargest(10)
         found.append((first >= max(best.min(), 1)).mean())
         reach.append(first.sum() / max(best.sum(), 1))
+    return found, reach
+
+
+def score(test: pd.DataFrame, prediction: np.ndarray) -> dict:
+    found, reach = daily(test, prediction)
     return {"order": round(float(spearmanr(prediction, test["Facebook"])[0]), 3),
             "top10": round(float(np.mean(found)), 3), "reach": round(float(np.mean(reach)), 3), "lists": len(found)}
 

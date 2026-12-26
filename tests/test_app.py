@@ -47,3 +47,15 @@ def test_headline_score():
 @pytest.mark.parametrize("change", [{"title": "    a    "}, {"title": "x" * 301}, {"topic": "cricket"}, {"when": "later"}])
 def test_bad_headlines(change):
     assert client.post("/api/headline", json={**ASK, **change}).status_code == 422
+
+
+def test_developer_page_shows_measured_numbers():
+    page = client.get("/developer").text
+    assert "How it works" in page and "/static/style.css" in client.get("/").text
+    for name in ("style.css", "architecture.svg", "architecture-phone.svg"):
+        assert client.get(f"/static/{name}").status_code == 200
+    assert client.get("/static/index.html").status_code == 422
+    d = client.get("/api/developer").json()
+    names = {r["name"] for r in d["past"]["results"]}
+    assert {d["past"]["used"], "Publisher average only", "Early shares only", "Neural network"} <= names
+    assert all(row["low"] <= row["lead"] <= row["high"] for row in d["past"]["lead"])

@@ -3,5 +3,6 @@ __pycache__/
 .pytest_cache/
 models/*
 !models/accuracy.json
+!models/experiments.json
 .DS_Store
 .env

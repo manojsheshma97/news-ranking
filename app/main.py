@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field, field_validator
 
 from app import ranking
 
-PAGE = Path(__file__).resolve().parent.parent / "static" / "index.html"
+STATIC = Path(__file__).resolve().parent.parent / "static"
 Topic = Literal["economy", "microsoft", "obama", "palestine"]
 app = FastAPI(title="News Ranking")
 
@@ -27,7 +27,17 @@ class Headline(BaseModel):
 
 @app.get("/")
 def page():
-    return FileResponse(PAGE, headers={"Cache-Control": "no-cache"})
+    return FileResponse(STATIC / "index.html", headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/developer")
+def developer_page():
+    return FileResponse(STATIC / "developer.html", headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/static/{name}")
+def shared_file(name: Literal["style.css", "architecture.svg", "architecture-phone.svg"]):
+    return FileResponse(STATIC / name, headers={"Cache-Control": "no-cache"})
 
 
 @app.get("/api/options")
@@ -38,6 +48,12 @@ def options():
 @app.get("/api/accuracy")
 def accuracy():
     return ranking.accuracy()
+
+
+@app.get("/api/developer")
+def developer():
+    """Every measured number on the Developer page."""
+    return ranking.developer()
 
 
 @app.get("/api/ranking")
